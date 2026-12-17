@@ -1,4 +1,5 @@
-name: Tux Paint iOS
+
+name: Build Tux Paint IPA
 
 on:
   workflow_dispatch:
@@ -6,10 +7,18 @@ on:
 jobs:
   build:
     runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
 
-      - name: Check Xcode project schemes
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Tux Paint
         run: |
-          xcodebuild -list \
-            -project IOS/TuxPaint/TuxPaint.xcodeproj
+          xcodebuild \
+            -project IOS/TuxPaint/TuxPaint.xcodeproj \
+            -scheme TuxPaint \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
