@@ -9,14 +9,13 @@ jobs:
     runs-on: macos-15
 
     steps:
-      - name: Checkout main project
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Checkout Tux Paint sources
-        uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
-          repository: murdered-kustov/tuxpaint_ios
-          path: project-copy
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
 
       - name: Download SDL dependencies
         run: |
@@ -30,20 +29,53 @@ jobs:
           git clone https://github.com/ferzkopp/SDL2_gfx.git sdl2gfx-code-r33-trunk
           git clone https://github.com/madler/zlib.git zlib
           git clone https://github.com/pnggroup/libpng.git lpng1413
-          git clone https://github.com/frida/proxy-libintl.git libintl-alternative
 
       - name: Download Google Mobile Ads SDK
         run: |
           curl -fL \
-            https://dl.google.com/googleadmobadssdk/googlemobileadssdkios.zip \
+            https://dl.google.com/googleadmobadssdk/GoogleMobileAdsSdkiOS-10.13.0.zip \
             -o google-ads.zip
+
           unzip -q google-ads.zip
-          mv GoogleMobileAdsSdkiOS-13.13.0 \
-             GoogleMobileAdsSdkiOS-10.13.0
+
+          test -d GoogleMobileAdsSdkiOS-10.13.0/GoogleMobileAds.xcframework
+
+      - name: Download User Messaging Platform
+        run: |
+          curl -fL \
+            https://dl.google.com/googleadmobadssdk/GoogleUserMessagingPlatform-2.1.0.zip \
+            -o ump.zip
+
+          unzip -q ump.zip
+
+      - name: Build libimagequant
+        run: |
+          git clone https://github.com/ImageOptim/libimagequant.git libimagequant
+
+          cd libimagequant/imagequant-sys
+
+          rustup target add aarch64-apple-ios
+          rustup target add aarch64-apple-ios-sim
+
+          cargo build --release --target aarch64-apple-ios
+          cargo build --release --target aarch64-apple-ios-sim
+
+          mkdir -p releas-xc-ios
+
+          xcodebuild -create-xcframework \
+            -library target/aarch64-apple-ios/release/libimagequant_sys.a \
+            -headers . \
+            -library target/aarch64-apple-ios-sim/release/libimagequant_sys.a \
+            -headers . \
+            -output releas-xc-ios/libimagequant_sys.xcframework
 
       - name: Check dependencies
         run: |
+          echo "Checking frameworks..."
+
           find . -name "*.xcframework" -o -name "*.framework" -o -name "*.a"
+
+          test -d libimagequant/imagequant-sys/releas-xc-ios/libimagequant_sys.xcframework
 
       - name: Build Tux Paint
         run: |
@@ -54,4 +86,19 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build \
             build
+
+      - name: Create IPA
+        run: |
+          mkdir -p Payload
+
+          cp -R build/Build/Products/Release-iphoneos/TuxPaint.app Payload/
+
+          zip -r TuxPaint.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tux-Paint-IPA
+          path: TuxPaint.ipa
