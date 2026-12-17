@@ -11,6 +11,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download Google Mobile Ads SDK
+        run: |
+          curl -L \
+            https://dl.google.com/googleadmobadssdk/Google-Mobile-Ads-SDK-10.13.0.zip \
+            -o google-ads.zip
+          unzip -q google-ads.zip
+          ls -la GoogleMobileAdsSdkiOS-10.13.0
 
       - name: Build Tux Paint
         run: |
