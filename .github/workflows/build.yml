@@ -1,5 +1,5 @@
 
-name: Build Tux Paint IPA
+name: Tux Paint dependency check
 
 on:
   workflow_dispatch:
@@ -7,29 +7,17 @@ on:
 jobs:
   build:
     runs-on: macos-15
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Download Google Mobile Ads SDK
+      - name: Download Google SDK
         run: |
           curl -fL \
             https://dl.google.com/googleadmobadssdk/googlemobileadssdkios.zip \
             -o google-ads.zip
-
           file google-ads.zip
-          unzip -q google-ads.zip -d google-ads
+          unzip -l google-ads.zip | head -40
 
-          find google-ads -name "*.xcframework" -maxdepth 4
-
-      - name: Build Tux Paint
+      - name: Check missing libraries
         run: |
-          xcodebuild \
-            -project IOS/TuxPaint/TuxPaint.xcodeproj \
-            -scheme TuxPaint \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+          find . -name "*.xcframework" -o -name "*.framework" -o -name "*.a"
