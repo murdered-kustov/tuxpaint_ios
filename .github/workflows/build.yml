@@ -1,4 +1,4 @@
-name: Build Tux Paint
+name: Tux Paint iOS
 
 on:
   workflow_dispatch:
@@ -7,13 +7,9 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Check Xcode
-        run: xcodebuild -version
-
-      - name: Check project
+      - name: Check Xcode project schemes
         run: |
-          ls -la
-          find IOS -name "*.xcodeproj"
+          xcodebuild -list \
+            -project IOS/TuxPaint/TuxPaint.xcodeproj
