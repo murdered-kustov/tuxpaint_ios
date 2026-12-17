@@ -1,4 +1,3 @@
-
 name: Tux Paint dependency check
 
 on:
@@ -12,12 +11,11 @@ jobs:
 
       - name: Download Google SDK
         run: |
-          curl -fL \
-            https://dl.google.com/googleadmobadssdk/googlemobileadssdkios.zip \
-            -o google-ads.zip
-          file google-ads.zip
-          unzip -l google-ads.zip | head -40
+          curl -fL https://dl.google.com/googleadmobadssdk/googlemobileadssdkios.zip -o google-ads.zip
+          unzip -q google-ads.zip
+          ls -la GoogleMobileAdsSdkiOS-13.13.0
 
-      - name: Check missing libraries
+      - name: Check project dependencies
         run: |
-          find . -name "*.xcframework" -o -name "*.framework" -o -name "*.a"
+          grep -nE 'GoogleMobileAds|UserMessagingPlatform|libimagequant|SDL2' IOS/TuxPaint/TuxPaint.xcodeproj/project.pbxproj
+          find . -type f \( -name "*.xcframework" -o -name "*.framework" -o -name "*.a" \)
