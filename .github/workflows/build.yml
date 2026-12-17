@@ -1,0 +1,19 @@
+name: Build Tux Paint
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Xcode
+        run: xcodebuild -version
+
+      - name: Check project
+        run: |
+          ls -la
+          find IOS -name "*.xcodeproj"
