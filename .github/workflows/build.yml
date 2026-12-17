@@ -27,7 +27,7 @@ jobs:
 
       - name: Download additional dependencies
         run: |
-          git clone https://github.com/libsdl-org/SDL2_gfx.git sdl2gfx-code-r33-trunk
+          git clone https://github.com/ferzkopp/SDL2_gfx.git sdl2gfx-code-r33-trunk
           git clone https://github.com/madler/zlib.git zlib
           git clone https://github.com/pnggroup/libpng.git lpng1413
           git clone https://github.com/fribidi/libintl.git libintl-alternative
