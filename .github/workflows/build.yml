@@ -1,4 +1,5 @@
-name: Tux Paint dependency check
+
+name: Build Tux Paint IPA
 
 on:
   workflow_dispatch:
@@ -6,16 +7,51 @@ on:
 jobs:
   build:
     runs-on: macos-15
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout main project
+        uses: actions/checkout@v4
 
-      - name: Download Google SDK
+      - name: Checkout Tux Paint sources
+        uses: actions/checkout@v4
+        with:
+          repository: murdered-kustov/tuxpaint_ios
+          path: project-copy
+
+      - name: Download SDL dependencies
         run: |
-          curl -fL https://dl.google.com/googleadmobadssdk/googlemobileadssdkios.zip -o google-ads.zip
+          git clone https://github.com/libsdl-org/SDL.git SDL
+          git clone https://github.com/libsdl-org/SDL_image.git SDL_image
+          git clone https://github.com/libsdl-org/SDL_mixer.git SDL_mixer
+          git clone https://github.com/libsdl-org/SDL_ttf.git SDL_ttf
+
+      - name: Download additional dependencies
+        run: |
+          git clone https://github.com/libsdl-org/SDL2_gfx.git sdl2gfx-code-r33-trunk
+          git clone https://github.com/madler/zlib.git zlib
+          git clone https://github.com/pnggroup/libpng.git lpng1413
+          git clone https://github.com/fribidi/libintl.git libintl-alternative
+
+      - name: Download Google Mobile Ads SDK
+        run: |
+          curl -fL \
+            https://dl.google.com/googleadmobadssdk/googlemobileadssdkios.zip \
+            -o google-ads.zip
           unzip -q google-ads.zip
-          ls -la GoogleMobileAdsSdkiOS-13.13.0
+          mv GoogleMobileAdsSdkiOS-13.13.0 \
+             GoogleMobileAdsSdkiOS-10.13.0
 
-      - name: Check project dependencies
+      - name: Check dependencies
         run: |
-          grep -nE 'GoogleMobileAds|UserMessagingPlatform|libimagequant|SDL2' IOS/TuxPaint/TuxPaint.xcodeproj/project.pbxproj
-          find . -type f \( -name "*.xcframework" -o -name "*.framework" -o -name "*.a" \)
+          find . -name "*.xcframework" -o -name "*.framework" -o -name "*.a"
+
+      - name: Build Tux Paint
+        run: |
+          xcodebuild \
+            -project IOS/TuxPaint/TuxPaint.xcodeproj \
+            -scheme TuxPaint \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
